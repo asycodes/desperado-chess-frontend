@@ -12,14 +12,14 @@ describe("PlayerList", () => {
 
     expect(screen.getByText("kate")).toBeInTheDocument();
     expect(screen.getByText("Bot 1")).toBeInTheDocument();
-    expect(screen.getAllByText("Waiting for player…")).toHaveLength(2);
+    expect(screen.getAllByText(/OPEN SEAT/)).toHaveLength(2);
   });
 
   it("labels the host, the bot and the current player", () => {
     render(<PlayerList players={[host, bot]} currentPlayerId={1} />);
-
-    expect(screen.getByText("Host · You")).toBeInTheDocument();
-    expect(screen.getByText("Bot")).toBeInTheDocument();
+    expect(screen.getByText("HOST")).toBeInTheDocument();
+    expect(screen.getByText("YOU")).toBeInTheDocument();
+    expect(screen.getByText("BOT")).toBeInTheDocument();
   });
 
   it("shows no add-bot buttons without a handler", () => {

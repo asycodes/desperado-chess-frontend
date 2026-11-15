@@ -10,6 +10,9 @@ import { useNow } from "~/lib/useNow";
 import { getErrorMessage } from "~/lib/errors";
 import { PLAYER_MARKS } from "~/types";
 
+import { MatchReport } from "~/features/match/MatchReport";
+
+
 const ERROR_VISIBLE_MS = 4000;
 const LOW_TIME_MS = 60_000;
 
@@ -56,6 +59,9 @@ export default function MatchPage({ params }: Route.ComponentProps) {
       </Shell>
     );
   }
+  if (match.status === "FINISHED") {
+    return <Navigate to={`/room/${params.code}/results`} replace />;
+  }
 
   const me = session.playerId;
   const seatsById = new Map(match.seats.map((s) => [s.playerId, s]));
@@ -85,51 +91,6 @@ export default function MatchPage({ params }: Route.ComponentProps) {
     }
   };
 
-  if (match.status === "FINISHED") {
-    const ranked = [...match.seats].sort((a, b) => b.score - a.score);
-    const topScore = ranked[0]?.score ?? 0;
-    const winners = ranked.filter((s) => s.score === topScore);
-    const iWon = winners.length === 1 && winners[0].playerId === me;
-    const title =
-      winners.length > 1 ? "IT'S A TIE" : iWon ? "YOU WIN" : `${winners[0].name.toUpperCase()} WINS`;
-
-    return (
-      <Shell>
-        <div className="flex flex-col gap-6 pt-10">
-          <h1 className="m-0 text-center font-pixel text-4xl font-bold leading-tight text-pixel-shadow">{title}</h1>
-          <div className="dither h-2.5 opacity-60" aria-hidden="true" />
-          <ol className="m-0 flex list-none flex-col gap-2 p-0">
-            {ranked.map((s) => {
-              //competition ranking (as seen in lib ranking)
-              const rank = ranked.findIndex((r) => r.score === s.score) + 1;
-              const isWinner = s.score === topScore;
-              return (
-                <li
-                  key={s.playerId}
-                  className={`flex h-14 items-center gap-3 border-2 border-main px-3
-                    ${isWinner ? "bg-main text-bg" : "bg-card"}`}
-                >
-                  <span className="w-7 font-pixel text-lg">{rank}</span>
-                  <span className="w-6 text-center text-xl" aria-hidden="true">{PLAYER_MARKS[s.position]}</span>
-                  <span className="min-w-0 flex-1 truncate font-mono font-bold">
-                    {s.playerId === me ? "You" : s.name}
-                  </span>
-                  <span className="font-pixel text-xl">{s.score}</span>
-                </li>
-              );
-            })}
-          </ol>
-          <Link
-            to={`/room/${match.roomCode}`}
-            className="flex h-14 items-center justify-center gap-2 bg-main font-pixel text-xl text-bg pixel-shadow
-                       active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-          >
-            <span aria-hidden="true">◀</span> BACK TO LOBBY
-          </Link>
-        </div>
-      </Shell>
-    );
-  }
 
   const remaining = match.endsAtEpochMs - now;
   const lowTime = remaining <= LOW_TIME_MS;

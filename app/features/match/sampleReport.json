@@ -1,0 +1,144 @@
+{
+  "matchId": "match-sample-1",
+  "status": "READY",
+  "report": {
+    "version": 3,
+    "matchId": "match-sample-1",
+    "standings": [
+      {
+        "playerId": 2,
+        "name": "Bob",
+        "score": 16,
+        "rank": 1,
+        "bot": false
+      },
+      {
+        "playerId": 1,
+        "name": "Alice",
+        "score": 1,
+        "rank": 2,
+        "bot": false
+      }
+    ],
+    "players": [
+      {
+        "playerId": 1,
+        "name": "Alice",
+        "bot": false,
+        "score": 1,
+        "rank": 2,
+        "moves": 4,
+        "accuracy": null,
+        "blunders": 2,
+        "mistakes": 0,
+        "inaccuracies": 1,
+        "captures": 1,
+        "bountyCaptures": 0,
+        "checkmates": 0,
+        "timeouts": 1,
+        "medianThinkMs": null,
+        "worstMove": {
+          "id": "b1g1m2p1",
+          "kind": "worst_move",
+          "playerId": 1,
+          "boardId": 1,
+          "gameNumber": 1,
+          "moveNumber": 2,
+          "san": "g4",
+          "bestSan": "e4",
+          "winDrop": 41.5
+        }
+      },
+      {
+        "playerId": 2,
+        "name": "Bob",
+        "bot": false,
+        "score": 16,
+        "rank": 1,
+        "moves": 5,
+        "accuracy": 100.0,
+        "blunders": 0,
+        "mistakes": 0,
+        "inaccuracies": 0,
+        "captures": 1,
+        "bountyCaptures": 0,
+        "checkmates": 1,
+        "timeouts": 0,
+        "medianThinkMs": 3400,
+        "worstMove": null
+      }
+    ],
+    "awards": [
+      {
+        "id": "top_scorer",
+        "title": "Top Scorer",
+        "playerId": 2,
+        "value": "16 pts",
+        "reason": "Most points: 16."
+      },
+      {
+        "id": "sharpest",
+        "title": "Sharpest Player",
+        "playerId": 2,
+        "value": "100% accuracy",
+        "reason": "Highest accuracy: 100%."
+      },
+      {
+        "id": "blunder_machine",
+        "title": "Blunder Machine",
+        "playerId": 1,
+        "value": "2 blunders",
+        "reason": "Most blunders: 2."
+      },
+      {
+        "id": "checkmate_artist",
+        "title": "Checkmate Artist",
+        "playerId": 2,
+        "value": "1 checkmate",
+        "reason": "Most checkmates: 1."
+      },
+      {
+        "id": "speed_demon",
+        "title": "Speed Demon",
+        "playerId": 2,
+        "value": "3.4 s per move",
+        "reason": "Fastest typical move: 3.4 s."
+      },
+      {
+        "id": "clock_victim",
+        "title": "Clock Victim",
+        "playerId": 1,
+        "value": "1 timeout",
+        "reason": "Most turns lost to the clock: 1."
+      }
+    ],
+    "commentary": {
+      "headline": "Bob runs the table with 16 points.",
+      "quips": [
+        {
+          "playerId": 1,
+          "text": "2 blunders from Alice. Generous with the pieces today.",
+          "facts": [
+            "blunders",
+            "award:blunder_machine"
+          ],
+          "source": "template"
+        },
+        {
+          "playerId": 2,
+          "text": "16 points and 100% accuracy. Bob wasn't playing the same game as everyone else.",
+          "facts": [
+            "score",
+            "accuracy",
+            "award:top_scorer"
+          ],
+          "source": "template"
+        }
+      ]
+    },
+    "meta": {
+      "movesAnalysed": 9,
+      "analysisMs": 81
+    }
+  }
+}
