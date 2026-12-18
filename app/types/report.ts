@@ -1,4 +1,4 @@
-// Shape of GET /api/matches/{code}/report. The report itself is built by the coach service (version 3).
+// Shape of GET /api/matches/{code}/report. The report itself is built by the coach service (version 4).
 
 export type ReportStatus = "PENDING" | "READY" | "FAILED";
 
@@ -15,7 +15,24 @@ export interface MatchReport {
   players: PlayerStats[];
   awards: Award[];
   commentary: { headline: string; quips: Quip[] };
-  meta: { movesAnalysed: number; analysisMs: number };
+  meta: { movesAnalysed: number; analysisMs: number; commentary?: CommentaryMeta }; // no commentary before version 4
+  mcp?: McpAccess;
+}
+
+// Read-only access to this match for the player's own AI client.
+export interface McpAccess {
+  url: string;
+  token: string;
+  expiresAt: string; // ISO 8601
+}
+
+export interface CommentaryMeta {
+  provider: string; // "none" when no LLM was used
+  model: string | null;
+  toolCalls: number;
+  llmMs: number;
+  retried: boolean;
+  fallbacks: number; // lines where a template replaced the LLM's
 }
 
 export interface PlayerStats {
@@ -61,5 +78,5 @@ export interface Quip {
   playerId: number;
   text: string;
   facts: string[];
-  source: string;
+  source: string; // "llm" or "template"
 }

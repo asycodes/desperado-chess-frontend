@@ -3,6 +3,8 @@ import { Link, Navigate } from "react-router";
 
 import { useGetMatchQuery } from "~/features/match/matchApi";
 import { MatchReport } from "~/features/match/MatchReport";
+import { McpAccess } from "~/features/match/McpAccess";
+import { reportApi } from "~/features/match/reportApi";
 import { Scoreboard } from "~/features/match/Scoreboard";
 import { useAppSelector } from "~/store/hooks";
 
@@ -18,6 +20,9 @@ export default function ResultsPage({ params }: Route.ComponentProps) {
   const session = useAppSelector((s) => s.session);
   // Only used for the final scores and shape marks; the report still shows if the match is gone.
   const { data: match } = useGetMatchQuery(params.code);
+  // Reads the cached report; MatchReport below does the fetching and polling.
+  const { data: reportView } = reportApi.endpoints.getMatchReport.useQueryState(params.code);
+  const mcp = reportView?.report?.mcp;
 
   if (session.playerId === null || session.code !== params.code) {
     return <Navigate to={`/?code=${params.code}`} replace />;
@@ -39,6 +44,8 @@ export default function ResultsPage({ params }: Route.ComponentProps) {
       {match && <Scoreboard seats={match.seats} me={session.playerId} />}
 
       <MatchReport roomCode={params.code} myPlayerId={session.playerId} seats={match?.seats} />
+
+      {mcp && <McpAccess mcp={mcp} />}
 
       <div className="flex flex-col gap-2 lg:flex-row">
         <Link

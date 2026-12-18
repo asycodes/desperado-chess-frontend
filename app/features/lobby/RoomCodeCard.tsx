@@ -1,26 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCopy } from "~/lib/useCopy";
 
 type RoomCodeCardProps = { code: string };
-type CopyStatus = "idle" | "copied" | "failed";
 
 export function RoomCodeCard({ code }: RoomCodeCardProps) {
-  const [status, setStatus] = useState<CopyStatus>("idle");
   const inviteLink = `${window.location.origin}/?code=${code}`;
-
-  useEffect(() => {
-    if (status !== "copied") return;
-    const timer = setTimeout(() => setStatus("idle"), 2000);
-    return () => clearTimeout(timer);
-  }, [status]);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(inviteLink);
-      setStatus("copied");
-    } catch {
-      setStatus("failed");
-    }
-  }
+  const { status, copy } = useCopy(inviteLink);
 
   return (
     <section className="flex flex-col items-center gap-4 border-2 border-main bg-card p-5 pixel-shadow">
@@ -40,7 +24,7 @@ export function RoomCodeCard({ code }: RoomCodeCardProps) {
 
       <button
         type="button"
-        onClick={handleCopy}
+        onClick={copy}
         className={`flex h-11 w-full items-center justify-center gap-2 border-2 border-main font-pixel text-sm pixel-shadow-sm
           active:translate-x-[2px] active:translate-y-[2px] active:shadow-none
           ${status === "copied" ? "bg-main text-bg" : "text-main"}`}

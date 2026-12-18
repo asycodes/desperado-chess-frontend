@@ -80,6 +80,7 @@ function ReportShell({ children }: { children: React.ReactNode }) {
 function ReadyReport({ report, myPlayerId, seats }: { report: Report; myPlayerId?: number; seats?: SeatScore[] }) {
   const statsById = new Map(report.players.map((p) => [p.playerId, p]));
   const quipById = new Map(report.commentary.quips.map((q) => [q.playerId, q.text]));
+  const hasAiComments = report.commentary.quips.some((q) => q.source === "llm");
   const markById = new Map((seats ?? []).map((s) => [s.playerId, PLAYER_MARKS[s.position]]));
 
   return (
@@ -103,7 +104,10 @@ function ReadyReport({ report, myPlayerId, seats }: { report: Report; myPlayerId
       </ol>
 
       <p className="m-0 font-pixel text-[10px] text-secondary">
-        {report.meta.movesAnalysed} MOVES CHECKED WITH STOCKFISH IN {(report.meta.analysisMs / 1000).toFixed(1)}S
+        {report.meta.movesAnalysed} MOVES CHECKED WITH STOCKFISH
+        {hasAiComments
+          ? " · COMMENTS BY AI, FACT-CHECKED"
+          : ` IN ${(report.meta.analysisMs / 1000).toFixed(1)}S`}
       </p>
     </ReportShell>
   );

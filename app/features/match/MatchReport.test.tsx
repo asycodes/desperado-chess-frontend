@@ -67,6 +67,43 @@ describe("MatchReportView", () => {
   });
 });
 
+describe("report footer", () => {
+  const v3 = ready.report!;
+  const TEMPLATE_FOOTER = "9 MOVES CHECKED WITH STOCKFISH IN 0.1S";
+
+  // A version 4 report whose quips have the given sources, in order.
+  function v4(...sources: string[]): ReportView {
+    const quips = v3.commentary.quips.map((q, i) => ({ ...q, source: sources[i] }));
+    const commentary = sources.includes("llm")
+      ? { provider: "some-provider", model: "some-model", toolCalls: 3, llmMs: 1200, retried: false, fallbacks: 1 }
+      : { provider: "none", model: null, toolCalls: 0, llmMs: 0, retried: false, fallbacks: 0 };
+    return {
+      ...ready,
+      report: { ...v3, version: 4, commentary: { ...v3.commentary, quips }, meta: { ...v3.meta, commentary } },
+    };
+  }
+
+  it("credits the AI when any comment came from the LLM", () => {
+    render(<MatchReportView view={v4("template", "llm")} />);
+    const footer = screen.getByText("9 MOVES CHECKED WITH STOCKFISH · COMMENTS BY AI, FACT-CHECKED");
+    expect(footer).toHaveClass("font-pixel", "text-secondary");
+  });
+
+  it("keeps the analysis time when every comment is a template", () => {
+    render(<MatchReportView view={v4("template", "template")} />);
+    expect(screen.getByText(TEMPLATE_FOOTER)).toBeInTheDocument();
+    expect(screen.queryByText(/COMMENTS BY AI/)).not.toBeInTheDocument();
+  });
+
+  it("still renders a version 3 report, which has no meta.commentary", () => {
+    expect(v3.version).toBe(3);
+    expect(v3.meta).not.toHaveProperty("commentary");
+    render(<MatchReportView view={ready} />);
+    expect(screen.getByText(v3.commentary.headline)).toBeInTheDocument();
+    expect(screen.getByText(TEMPLATE_FOOTER)).toBeInTheDocument();
+  });
+});
+
 describe("statsLine", () => {
   const alice = ready.report!.players.find((p) => p.name === "Alice")!;
 
